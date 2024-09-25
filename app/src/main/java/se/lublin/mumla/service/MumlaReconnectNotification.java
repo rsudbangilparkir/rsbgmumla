@@ -19,6 +19,7 @@ package se.lublin.mumla.service;
 
 import static android.app.PendingIntent.FLAG_CANCEL_CURRENT;
 import static android.app.PendingIntent.FLAG_IMMUTABLE;
+import static android.content.Context.RECEIVER_NOT_EXPORTED;
 
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -81,7 +82,11 @@ public class MumlaReconnectNotification {
         filter.addAction(BROADCAST_RECONNECT);
         filter.addAction(BROADCAST_CANCEL_RECONNECT);
         try {
-            mContext.registerReceiver(mNotificationReceiver, filter);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                mContext.registerReceiver(mNotificationReceiver, filter, RECEIVER_NOT_EXPORTED);
+            } else {
+                mContext.registerReceiver(mNotificationReceiver, filter);
+            }
         } catch (IllegalArgumentException e) {
             // Thrown if receiver is already registered.
             e.printStackTrace();
@@ -108,17 +113,20 @@ public class MumlaReconnectNotification {
         builder.setTicker(mContext.getString(R.string.mumlaDisconnected));
 
         Intent dismissIntent = new Intent(BROADCAST_DISMISS);
+        dismissIntent.setPackage(mContext.getPackageName());
         builder.setDeleteIntent(PendingIntent.getBroadcast(mContext, 2,
                 dismissIntent, FLAG_CANCEL_CURRENT | FLAG_IMMUTABLE));
 
         if (autoReconnect) {
             Intent cancelIntent = new Intent(BROADCAST_CANCEL_RECONNECT);
+            cancelIntent.setPackage(mContext.getPackageName());
             builder.addAction(R.drawable.ic_action_delete_dark,
                     mContext.getString(R.string.cancel_reconnect), PendingIntent.getBroadcast(mContext, 2,
                             cancelIntent, FLAG_CANCEL_CURRENT | FLAG_IMMUTABLE));
             builder.setOngoing(true);
         } else {
             Intent reconnectIntent = new Intent(BROADCAST_RECONNECT);
+            reconnectIntent.setPackage(mContext.getPackageName());
             builder.addAction(R.drawable.ic_action_move,
                     mContext.getString(R.string.reconnect), PendingIntent.getBroadcast(mContext, 2,
                             reconnectIntent, FLAG_CANCEL_CURRENT | FLAG_IMMUTABLE));

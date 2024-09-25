@@ -19,6 +19,8 @@ package se.lublin.mumla.service;
 
 import static android.app.PendingIntent.FLAG_CANCEL_CURRENT;
 import static android.app.PendingIntent.FLAG_IMMUTABLE;
+import static android.content.Context.RECEIVER_NOT_EXPORTED;
+import static android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -109,7 +111,11 @@ public class MumlaConnectionNotification {
         filter.addAction(BROADCAST_MUTE);
         filter.addAction(BROADCAST_OVERLAY);
         try {
-            mService.registerReceiver(mNotificationReceiver, filter);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                mService.registerReceiver(mNotificationReceiver, filter, RECEIVER_NOT_EXPORTED);
+            } else {
+                mService.registerReceiver(mNotificationReceiver, filter);
+            }
         } catch (IllegalArgumentException e) {
             // Thrown if receiver is already registered.
             e.printStackTrace();
@@ -159,8 +165,11 @@ public class MumlaConnectionNotification {
         if (mActionsShown) {
             // Add notification triggers
             Intent muteIntent = new Intent(BROADCAST_MUTE);
+            muteIntent.setPackage(mService.getPackageName());
             Intent deafenIntent = new Intent(BROADCAST_DEAFEN);
+            deafenIntent.setPackage(mService.getPackageName());
             Intent overlayIntent = new Intent(BROADCAST_OVERLAY);
+            overlayIntent.setPackage(mService.getPackageName());
 
             builder.addAction(R.drawable.ic_action_microphone,
                     mService.getString(R.string.mute), PendingIntent.getBroadcast(mService, 1,
@@ -181,7 +190,11 @@ public class MumlaConnectionNotification {
         builder.setContentIntent(pendingIntent);
 
         Notification notification = builder.build();
-        mService.startForeground(NOTIFICATION_ID, notification);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            mService.startForeground(NOTIFICATION_ID, notification, FOREGROUND_SERVICE_TYPE_MICROPHONE);
+        } else {
+            mService.startForeground(NOTIFICATION_ID, notification);
+        }
         return notification;
     }
 

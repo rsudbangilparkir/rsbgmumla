@@ -23,6 +23,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.Drawable.ConstantState;
 import android.os.RemoteException;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -49,6 +50,7 @@ import se.lublin.humla.model.IChannel;
 import se.lublin.humla.model.IUser;
 import se.lublin.humla.model.Server;
 import se.lublin.humla.model.TalkState;
+import se.lublin.humla.util.HumlaDisconnectedException;
 import se.lublin.mumla.R;
 import se.lublin.mumla.db.MumlaDatabase;
 import se.lublin.mumla.drawable.CircleDrawable;
@@ -193,8 +195,9 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             cvh.mJoinButton.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    if (mService.isConnected())
+                    if (mService != null && mService.isConnected()) {
                         mService.HumlaSession().joinChannel(channel.getId());
+                    }
                 }
             });
 
@@ -228,7 +231,17 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             uvh.mUserName.setText(user.getName());
 
             final int typefaceStyle;
-            if (mService.isConnected() && mService.HumlaSession().getSessionId() == user.getSession()) {
+
+            int selfSession = -1;
+            try {
+                if (mService != null) {
+                    selfSession = mService.HumlaSession().getSessionId();
+                }
+            } catch (HumlaDisconnectedException|IllegalStateException e) {
+                Log.d(TAG, "exception in onBindViewHolder: " + e);
+            }
+
+            if (mService != null && mService.isConnected() && user.getSession() == selfSession) {
                 typefaceStyle = Typeface.BOLD;
             } else {
                 typefaceStyle = Typeface.NORMAL;
@@ -296,8 +309,9 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
      * To be used after any channel tree modifications.
      */
     public void updateChannels() {
-        if (!mService.isConnected())
+        if (mService == null || !mService.isConnected()) {
             return;
+        }
 
         IHumlaSession session = mService.HumlaSession();
         mNodes.clear();
@@ -314,17 +328,17 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
     }
 
     /**
-     * Updates the user's state icon with a nice animation.
+     * Update a user's state icon
      * @param user The user to update.
      * @param view The view containing this adapter.
      */
-    public void animateUserStateUpdate(IUser user, RecyclerView view) {
+    public void updateUserStates(IUser user, RecyclerView view) {
         long itemId = user.getSession() | USER_ID_MASK;
         UserViewHolder uvh = (UserViewHolder) view.findViewHolderForItemId(itemId);
         if (uvh != null) {
             Drawable newState = getTalkStateDrawable(user);
-            if (!uvh.mUserTalkHighlight.getDrawable().getCurrent().getConstantState()
-                    .equals(newState.getConstantState())) {
+            ConstantState state = uvh.mUserTalkHighlight.getDrawable().getCurrent().getConstantState();
+            if (state != null && !state.equals(newState.getConstantState())) {
                 uvh.mUserTalkHighlight.setImageDrawable(newState);
             }
         }
