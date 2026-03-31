@@ -90,6 +90,7 @@ public class MumlaService extends HumlaService implements
     private boolean mErrorShown;
     private List<IChatMessage> mMessageLog;
     private boolean mSuppressNotifications;
+    private int mLastSessionChannelId = -1;
 
     private TextToSpeech mTTS;
     private TextToSpeech.OnInitListener mTTSInitListener = new TextToSpeech.OnInitListener() {
@@ -334,6 +335,32 @@ public class MumlaService extends HumlaService implements
         mNotification.show();
     }
 
+    private void rememberCurrentChannelBeforeDisconnect() {
+        try {
+            if (isConnectionEstablished() && getSessionChannel() != null) {
+                mLastSessionChannelId = getSessionChannel().getId();
+            }
+        } catch (IllegalStateException e) {
+            Log.d(TAG, "exception while storing session channel: " + e);
+        }
+    }
+
+    private void restorePreviousChannelAfterReconnect() {
+        if (mLastSessionChannelId == -1) {
+            return;
+        }
+
+        try {
+            if (getSessionChannel() == null || getSessionChannel().getId() != mLastSessionChannelId) {
+                joinChannel(mLastSessionChannelId);
+            }
+        } catch (IllegalStateException e) {
+            Log.d(TAG, "exception while restoring session channel: " + e);
+        } finally {
+            mLastSessionChannelId = -1;
+        }
+    }
+
     @Override
     public IBinder onBind(Intent intent) {
         return new MumlaBinder(this);
@@ -389,6 +416,8 @@ public class MumlaService extends HumlaService implements
             setSelfMuteDeafState(mSettings.isMuted(), mSettings.isDeafened());
         }
 
+        restorePreviousChannelAfterReconnect();
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             registerReceiver(mTalkReceiver, new IntentFilter(TalkBroadcastReceiver.BROADCAST_TALK), RECEIVER_EXPORTED);
         } else {
@@ -406,6 +435,7 @@ public class MumlaService extends HumlaService implements
 
     @Override
     public void onConnectionDisconnected(HumlaException e) {
+        rememberCurrentChannelBeforeDisconnect();
         super.onConnectionDisconnected(e);
         try {
             unregisterReceiver(mTalkReceiver);
