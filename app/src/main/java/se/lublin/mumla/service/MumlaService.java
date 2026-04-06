@@ -90,6 +90,7 @@ public class MumlaService extends HumlaService implements
     private boolean mErrorShown;
     private List<IChatMessage> mMessageLog;
     private boolean mSuppressNotifications;
+    private int mLastSessionChannelId = -1;
 
     private TextToSpeech mTTS;
     private TextToSpeech.OnInitListener mTTSInitListener = new TextToSpeech.OnInitListener() {
@@ -146,11 +147,13 @@ public class MumlaService extends HumlaService implements
 
         @Override
         public void onDisconnected(HumlaException e) {
-            if (mNotification != null) {
+            if (e != null && isReconnecting()) {
+                keepForegroundAliveWhileReconnecting(e);
+            } else if (mNotification != null) {
                 mNotification.hide();
                 mNotification = null;
             }
-            if (e != null && !mSuppressNotifications) {
+            if (e != null && !mSuppressNotifications && !isReconnecting()) {
                 mReconnectNotification =
                         MumlaReconnectNotification.show(MumlaService.this,
                                 e.getMessage() + (mSettings.isTorEnabled() ? " (Tor)" : ""),
@@ -318,6 +321,43 @@ public class MumlaService extends HumlaService implements
         mTalkReceiver = new TalkBroadcastReceiver(this);
     }
 
+    private void keepForegroundAliveWhileReconnecting(HumlaException e) {
+        if (mNotification == null || mSuppressNotifications) {
+            return;
+        }
+
+        mNotification.setCustomTicker(getString(R.string.mumlaDisconnected));
+        mNotification.setCustomContentText(getString(R.string.attempting_reconnect, e.getMessage()));
+        mNotification.setActionsShown(false);
+        mNotification.show();
+    }
+
+    private void rememberCurrentChannelBeforeDisconnect() {
+        try {
+            if (isConnectionEstablished() && getSessionChannel() != null) {
+                mLastSessionChannelId = getSessionChannel().getId();
+            }
+        } catch (IllegalStateException e) {
+            Log.d(TAG, "exception while storing session channel: " + e);
+        }
+    }
+
+    private void restorePreviousChannelAfterReconnect() {
+        if (mLastSessionChannelId == -1) {
+            return;
+        }
+
+        try {
+            if (getSessionChannel() == null || getSessionChannel().getId() != mLastSessionChannelId) {
+                joinChannel(mLastSessionChannelId);
+            }
+        } catch (IllegalStateException e) {
+            Log.d(TAG, "exception while restoring session channel: " + e);
+        } finally {
+            mLastSessionChannelId = -1;
+        }
+    }
+
     @Override
     public IBinder onBind(Intent intent) {
         return new MumlaBinder(this);
@@ -373,6 +413,8 @@ public class MumlaService extends HumlaService implements
             setSelfMuteDeafState(mSettings.isMuted(), mSettings.isDeafened());
         }
 
+        restorePreviousChannelAfterReconnect();
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             registerReceiver(mTalkReceiver, new IntentFilter(TalkBroadcastReceiver.BROADCAST_TALK), RECEIVER_EXPORTED);
         } else {
@@ -390,6 +432,7 @@ public class MumlaService extends HumlaService implements
 
     @Override
     public void onConnectionDisconnected(HumlaException e) {
+        rememberCurrentChannelBeforeDisconnect();
         super.onConnectionDisconnected(e);
         try {
             unregisterReceiver(mTalkReceiver);
