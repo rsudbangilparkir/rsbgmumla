@@ -457,6 +457,10 @@ public class MumlaService extends HumlaService implements
                 changedExtras.putBoolean(EXTRAS_ENABLE_PREPROCESSOR,
                         mSettings.isPreprocessorEnabled());
                 break;
+            case Settings.PREF_ECHO_CANCELLATION_ENABLED:
+                changedExtras.putBoolean(EXTRAS_ENABLE_ECHO_CANCELLATION,
+                        mSettings.isEchoCancellationEnabled());
+                break;
             case Settings.PREF_PTT_SOUND:
                 mPTTSoundEnabled = mSettings.isPttSoundEnabled();
                 break;

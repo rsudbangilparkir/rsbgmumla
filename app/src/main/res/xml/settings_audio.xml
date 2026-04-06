@@ -142,6 +142,13 @@
             app:iconSpaceReserved="false"/>
 
         <CheckBoxPreference
+                android:key="echo_cancellation_enabled"
+                android:title="@string/echo_cancellation_enabled"
+                android:summary="@string/echo_cancellation_enabled_sum"
+                android:defaultValue="true"
+                app:iconSpaceReserved="false"/>
+
+        <CheckBoxPreference
             android:defaultValue="false"
             android:key="disableOpus"
             android:summary="@string/disableOpusSum"

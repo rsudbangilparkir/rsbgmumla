@@ -144,6 +144,9 @@ public class Settings {
     public static final String PREF_PREPROCESSOR_ENABLED = "preprocessor_enabled";
     public static final boolean DEFAULT_PREPROCESSOR_ENABLED = true;
 
+    public static final String PREF_ECHO_CANCELLATION_ENABLED = "echo_cancellation_enabled";
+    public static final boolean DEFAULT_ECHO_CANCELLATION_ENABLED = false;
+
     public static final String PREF_STAY_AWAKE = "stay_awake";
     public static final boolean DEFAULT_STAY_AWAKE = false;
 
@@ -357,6 +360,10 @@ public class Settings {
 
     public boolean isPreprocessorEnabled() {
         return preferences.getBoolean(PREF_PREPROCESSOR_ENABLED, DEFAULT_PREPROCESSOR_ENABLED);
+    }
+
+    public boolean isEchoCancellationEnabled() {
+        return preferences.getBoolean(PREF_ECHO_CANCELLATION_ENABLED, DEFAULT_ECHO_CANCELLATION_ENABLED);
     }
 
     public boolean shouldStayAwake() {
