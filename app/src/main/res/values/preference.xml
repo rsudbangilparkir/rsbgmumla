@@ -79,9 +79,11 @@
     <string name="echo_cancellation_method">Echo Cancellation</string>
     <string name="echo_cancellation_method_sum">Reduce echo from the speaker while talking. Performance may vary by implementation.</string>
 
+    <string name="echoCancellationNameDisabled">Disabled</string>
+    <string name="echoCancellationNameVendor">Vendor</string>
     <string-array name="echoCancellationNames">
-        <item>Disabled</item>
-        <item>Vendor</item>
+        <item>@string/echoCancellationNameDisabled</item>
+        <item>@string/echoCancellationNameVendor</item>
     </string-array>
 
     <string name="hidePtt">Hide push-to-talk button</string>
