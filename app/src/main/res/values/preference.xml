@@ -76,6 +76,16 @@
     <string name="voiceActivitySettings">Voice activity settings</string>
     <string name="disableOpus">Avoid Opus codec</string>
     <string name="disableOpusSum">Turn off Opus support for Mumble 1.2.4 servers.</string>
+    <string name="echo_cancellation_method">Echo Cancellation</string>
+    <string name="echo_cancellation_method_sum">Reduce echo from the speaker while talking. Performance may vary by implementation.</string>
+
+    <string name="echoCancellationNameDisabled">Disabled</string>
+    <string name="echoCancellationNameVendor">Vendor</string>
+    <string-array name="echoCancellationNames">
+        <item>@string/echoCancellationNameDisabled</item>
+        <item>@string/echoCancellationNameVendor</item>
+    </string-array>
+
     <string name="hidePtt">Hide push-to-talk button</string>
     <string name="hidePttSum">Only useful if you use Push-to-talk corner or physical key.</string>
     <string name="useTts">Text-to-speech</string>

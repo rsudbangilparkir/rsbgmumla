@@ -141,6 +141,15 @@
             android:defaultValue="true"
             app:iconSpaceReserved="false"/>
 
+        <ListPreference
+            android:key="echo_cancellation_method"
+            android:title="@string/echo_cancellation_method"
+            android:summary="@string/echo_cancellation_method_sum"
+            android:defaultValue="none"
+            android:entries="@array/echoCancellationNames"
+            android:entryValues="@array/echoCancellationValues"
+            app:iconSpaceReserved="false"/>
+
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="disableOpus"
