@@ -15,48 +15,52 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package se.lublin.mumla.service.ipc;
+package se.lublin.mumla.service;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-import se.lublin.humla.IHumlaService;
 import se.lublin.humla.IHumlaSession;
 
-/**
- * Created by andrew on 08/08/14.
- */
 public class TalkBroadcastReceiver extends BroadcastReceiver {
     public static final String BROADCAST_TALK = "se.lublin.mumla.action.TALK";
     public static final String EXTRA_TALK_STATUS = "status";
     public static final String TALK_STATUS_ON = "on";
     public static final String TALK_STATUS_OFF = "off";
     public static final String TALK_STATUS_TOGGLE = "toggle";
+    public static final String TALK_STATUS_DOWN = "down";
+    public static final String TALK_STATUS_UP = "up";
 
-    private IHumlaService mService;
+    private final IMumlaService mService;
 
-    public TalkBroadcastReceiver(IHumlaService service) {
+    public TalkBroadcastReceiver(IMumlaService service) {
         mService = service;
     }
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        if (BROADCAST_TALK.equals(intent.getAction())) {
-            if (!mService.isConnected())
-                return;
-            IHumlaSession session = mService.HumlaSession();
-            String status = intent.getStringExtra(EXTRA_TALK_STATUS);
-            if (status == null) status = TALK_STATUS_TOGGLE;
-            if (TALK_STATUS_ON.equals(status)) {
-                session.setTalkingState(true);
-            } else if (TALK_STATUS_OFF.equals(status)) {
-                session.setTalkingState(false);
-            } else if (TALK_STATUS_TOGGLE.equals(status)) {
-                session.setTalkingState(!session.isTalking());
-            }
-        } else {
-            throw new UnsupportedOperationException();
+        if (!BROADCAST_TALK.equals(intent.getAction())) {
+            return;
+        }
+        if (!mService.isConnected()) {
+            return;
+        }
+        IHumlaSession session = mService.HumlaSession();
+        String status = intent.getStringExtra(EXTRA_TALK_STATUS);
+        if (status == null) {
+            status = TALK_STATUS_TOGGLE;
+        }
+        if (TALK_STATUS_DOWN.equals(status)) {
+            mService.onTalkKeyDown();
+        } else if (TALK_STATUS_UP.equals(status)) {
+            mService.onTalkKeyUp();
+        } else if (TALK_STATUS_ON.equals(status)) {
+            session.setTalkingState(true);
+        } else if (TALK_STATUS_OFF.equals(status)) {
+            session.setTalkingState(false);
+        } else if (TALK_STATUS_TOGGLE.equals(status)) {
+            session.setTalkingState(!session.isTalking());
         }
     }
 }

@@ -34,6 +34,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.BROADCAST_STICKY" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
@@ -51,6 +52,30 @@
         android:requestLegacyExternalStorage="true"
         android:localeConfig="@xml/local_config">
         <!-- requestLegacyExternalStorage still true: we keep using old code if Android < 30 -->
+
+        <receiver
+            android:name=".service.HardwareButtonReceiver"
+            android:exported="true">
+            <intent-filter android:priority="1000">
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+                <action android:name="com.sonim.intent.action.PTT_KEY_DOWN" />
+                <action android:name="com.sonim.intent.action.PTT_KEY_UP" />
+                <action android:name="com.motorola.intent.action.CRITICAL_COMMUNICATION_CONTROL_KEY" />
+                <action android:name="com.honeywell.intent.action.AUDIO_PTT_STATE_CHANGE" />
+                <action android:name="com.ruggear.intent.action.PTT.CHANNEL.next" />
+                <action android:name="com.ruggear.intent.action.PTT.CHANNEL.prev" />
+                <action android:name="com.runbo.ptt.key.down" />
+                <action android:name="com.runbo.ptt.key.up" />
+                <action android:name="com.kodiak.intent.action.PTT_BUTTON" />
+                <action android:name="com.apollo.intent.action.PTT_BUTTON" />
+                <action android:name="com.kyocera.intent.action.PTT_BUTTON" />
+                <action android:name="com.elektrobit.pttbutton.PTTBUTTON_DOWN" />
+                <action android:name="com.elektrobit.pttbutton.PTTBUTTON_UP" />
+                <action android:name="com.samsung.android.knox.intent.action.HARD_KEY_PRESS" />
+                <action android:name="com.symbol.button.L2" />
+                <action android:name="com.symbol.button.R2" />
+            </intent-filter>
+        </receiver>
 
         <activity
             android:name=".preference.SettingsActivity"

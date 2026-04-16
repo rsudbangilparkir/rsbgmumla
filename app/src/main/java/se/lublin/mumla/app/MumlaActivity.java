@@ -55,6 +55,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
@@ -123,7 +124,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     private IMumlaService mService;
     private MumlaDatabase mDatabase;
     private Settings mSettings;
-
+    public static boolean toogleformediasession = false;
     private ActionBarDrawerToggle mDrawerToggle;
     private DrawerLayout mDrawerLayout;
     private DrawerAdapter mDrawerAdapter;
@@ -135,6 +136,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
 
     private AlertDialog mConnectingDialog;
     private AlertDialog mErrorDialog;
+    private boolean mOpenDrawerAfterReconnect;
 
     /**
      * List of fragments to be notified about service state changes.
@@ -176,6 +178,11 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
                 loadDrawerFragment(DrawerAdapter.ITEM_SERVER);
             }
 
+            if (mOpenDrawerAfterReconnect && mDrawerLayout != null) {
+                mDrawerLayout.openDrawer(GravityCompat.START);
+                mOpenDrawerAfterReconnect = false;
+            }
+
             mDrawerAdapter.notifyDataSetChanged();
             supportInvalidateOptionsMenu();
 
@@ -192,6 +199,9 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
             // Re-show server list if we're showing a fragment that depends on the service.
             if (getSupportFragmentManager().findFragmentById(R.id.content_frame) instanceof HumlaServiceFragment) {
                 loadDrawerFragment(DrawerAdapter.ITEM_FAVOURITES);
+            }
+            if (mService != null && mService.isReconnecting()) {
+                mOpenDrawerAfterReconnect = true;
             }
             mDrawerAdapter.notifyDataSetChanged();
             supportInvalidateOptionsMenu();
@@ -476,6 +486,23 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
             return true;
         }
         return super.onKeyUp(keyCode, event);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (isHeadsetMediaKey(event.getKeyCode())
+                && event.getAction() == KeyEvent.ACTION_DOWN
+                && event.getRepeatCount() > 0) {
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    private boolean isHeadsetMediaKey(int keyCode) {
+        return keyCode == KeyEvent.KEYCODE_HEADSETHOOK
+                || keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+                || keyCode == KeyEvent.KEYCODE_MEDIA_PLAY
+                || keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE;
     }
 
     @Override
