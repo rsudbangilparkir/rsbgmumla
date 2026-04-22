@@ -153,25 +153,9 @@ public class MumlaService extends HumlaService implements
 
 
 
-        private void updateForegroundForReconnect(HumlaException e) {
-            if (mNotification == null || mSuppressNotifications) {
-                return;
-            }
-
-            String reason = e != null && e.getMessage() != null
-                    ? e.getMessage()
-                    : getString(R.string.unknown);
-
-            mNotification.setCustomContentText(getString(R.string.attempting_reconnect, reason));
-            mNotification.setActionsShown(false);
-            mNotification.show();
-        }
-
         @Override
         public void onDisconnected(HumlaException e) {
-            if (e != null && isReconnecting()) {
-                updateForegroundForReconnect(e);
-            } else if (mNotification != null) {
+            if (mNotification != null) {
                 mNotification.hide();
                 mNotification = null;
             }
@@ -368,7 +352,6 @@ public class MumlaService extends HumlaService implements
             public boolean onMediaButtonEvent(Intent mediaButtonIntent) {
                 KeyEvent event = mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
                 if (event == null) {
-                    Log.i(TAG, "MediaSession event ignored: null key event");
                     return false;
                 }
 
@@ -379,14 +362,8 @@ public class MumlaService extends HumlaService implements
                                 || code == KeyEvent.KEYCODE_MEDIA_PLAY
                                 || code == KeyEvent.KEYCODE_MEDIA_PAUSE;
                 if (!isSupportedMediaPttKey) {
-                    Log.i(TAG, "MediaSession key ignored: code=" + code);
                     return false;
                 }
-                Log.i(TAG, "MediaSession key received: code=" + code
-                        + " action=" + event.getAction()
-                        + " repeat=" + event.getRepeatCount()
-                        + " connected=" + isConnectionEstablished()
-                        + " inputMethod=" + mSettings.getInputMethod());
 
                 if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() > 0) {
                     return true;
@@ -715,10 +692,6 @@ public class MumlaService extends HumlaService implements
      */
     @Override
     public void onTalkKeyDown() {
-        Log.i(TAG, "onTalkKeyDown: connected=" + isConnectionEstablished()
-                + " inputMethod=" + mSettings.getInputMethod()
-                + " toggleMode=" + mSettings.isPushToTalkToggle()
-                + " isTalkingBefore=" + isTalking());
         if(isConnectionEstablished()
                 && Settings.ARRAY_INPUT_METHOD_PTT.equals(mSettings.getInputMethod())) {
             if (mSettings.isPushToTalkToggle()) {
@@ -727,7 +700,6 @@ public class MumlaService extends HumlaService implements
                 setTalkingState(true); // Start talking
             }
         }
-        Log.i(TAG, "onTalkKeyDown done: isTalkingAfter=" + isTalking());
     }
 
     /**
@@ -736,17 +708,12 @@ public class MumlaService extends HumlaService implements
      */
     @Override
     public void onTalkKeyUp() {
-        Log.i(TAG, "onTalkKeyUp: connected=" + isConnectionEstablished()
-                + " inputMethod=" + mSettings.getInputMethod()
-                + " toggleMode=" + mSettings.isPushToTalkToggle()
-                + " isTalkingBefore=" + isTalking());
         if(isConnectionEstablished()
                 && Settings.ARRAY_INPUT_METHOD_PTT.equals(mSettings.getInputMethod())) {
             if (!mSettings.isPushToTalkToggle() && isTalking()) {
                 setTalkingState(false); // Stop talking
             }
         }
-        Log.i(TAG, "onTalkKeyUp done: isTalkingAfter=" + isTalking());
     }
 
     @Override
