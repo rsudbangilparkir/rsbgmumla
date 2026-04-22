@@ -57,7 +57,6 @@
             android:name=".service.HardwareButtonReceiver"
             android:exported="true">
             <intent-filter android:priority="1000">
-                <action android:name="android.intent.action.MEDIA_BUTTON" />
                 <action android:name="com.sonim.intent.action.PTT_KEY_DOWN" />
                 <action android:name="com.sonim.intent.action.PTT_KEY_UP" />
                 <action android:name="com.motorola.intent.action.CRITICAL_COMMUNICATION_CONTROL_KEY" />

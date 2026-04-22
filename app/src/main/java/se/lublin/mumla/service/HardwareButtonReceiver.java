@@ -20,8 +20,7 @@ package se.lublin.mumla.service;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.view.KeyEvent;
-
+import android.util.Log;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
@@ -30,6 +29,7 @@ import java.util.Set;
  * Bridges vendor/media hardware key broadcasts into the app's canonical PTT broadcast flow.
  */
 public class HardwareButtonReceiver extends BroadcastReceiver {
+    private static final String TAG = "PTT-HW";
     private static final Set<String> DOWN_ACTIONS = new HashSet<>(Arrays.asList(
             "com.sonim.intent.action.PTT_KEY_DOWN",
             "com.runbo.ptt.key.down",
@@ -61,6 +61,7 @@ public class HardwareButtonReceiver extends BroadcastReceiver {
         if (action == null) {
             return;
         }
+        Log.i(TAG, "Received hardware action: " + action);
 
         String status = null;
         if (DOWN_ACTIONS.contains(action)) {
@@ -69,21 +70,13 @@ public class HardwareButtonReceiver extends BroadcastReceiver {
             status = TalkBroadcastReceiver.TALK_STATUS_UP;
         } else if (TOGGLE_ACTIONS.contains(action)) {
             status = TalkBroadcastReceiver.TALK_STATUS_TOGGLE;
-        } else if (Intent.ACTION_MEDIA_BUTTON.equals(action)) {
-            KeyEvent event = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
-            if (event == null) {
-                return;
-            }
-            if (event.getAction() == KeyEvent.ACTION_DOWN) {
-                status = TalkBroadcastReceiver.TALK_STATUS_DOWN;
-            } else if (event.getAction() == KeyEvent.ACTION_UP) {
-                status = TalkBroadcastReceiver.TALK_STATUS_UP;
-            }
         }
 
         if (status == null) {
+            Log.i(TAG, "Ignored action (no mapping): " + action);
             return;
         }
+        Log.i(TAG, "Mapped action to status: " + status);
 
         Intent talkIntent = new Intent(TalkBroadcastReceiver.BROADCAST_TALK);
         talkIntent.setPackage(context.getPackageName());

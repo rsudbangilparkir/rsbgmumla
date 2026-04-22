@@ -20,10 +20,12 @@ package se.lublin.mumla.service;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.util.Log;
 
 import se.lublin.humla.IHumlaSession;
 
 public class TalkBroadcastReceiver extends BroadcastReceiver {
+    private static final String TAG = "PTT-BCAST";
     public static final String BROADCAST_TALK = "se.lublin.mumla.action.TALK";
     public static final String EXTRA_TALK_STATUS = "status";
     public static final String TALK_STATUS_ON = "on";
@@ -43,7 +45,9 @@ public class TalkBroadcastReceiver extends BroadcastReceiver {
         if (!BROADCAST_TALK.equals(intent.getAction())) {
             return;
         }
+        Log.i(TAG, "Received talk broadcast");
         if (!mService.isConnected()) {
+            Log.i(TAG, "Ignored talk broadcast: service not connected");
             return;
         }
         IHumlaSession session = mService.HumlaSession();
@@ -51,6 +55,7 @@ public class TalkBroadcastReceiver extends BroadcastReceiver {
         if (status == null) {
             status = TALK_STATUS_TOGGLE;
         }
+        Log.i(TAG, "Handling talk status: " + status + ", currentlyTalking=" + session.isTalking());
         if (TALK_STATUS_DOWN.equals(status)) {
             mService.onTalkKeyDown();
         } else if (TALK_STATUS_UP.equals(status)) {

@@ -17,6 +17,8 @@
 
 package se.lublin.mumla.service;
 
+import android.app.PendingIntent;
+import android.content.ComponentName;
 import android.content.BroadcastReceiver;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -35,7 +37,6 @@ import android.util.Log;
 import android.view.KeyEvent;
 import android.widget.Toast;
 
-import androidx.core.app.NotificationCompat;
 import androidx.preference.PreferenceManager;
 
 import org.jsoup.Jsoup;
@@ -74,9 +75,7 @@ public class MumlaService extends HumlaService implements
     public static final int TTS_THRESHOLD = 250; // Maximum number of characters to read
     public static final int RECONNECT_DELAY = 10000;
     private MediaSession mediaSession;
-    private static final long MEDIA_BUTTON_DEBOUNCE_MS = 150;
-    private long lastMediaButtonHandled = 0;
-    private boolean mediaTalkKeyDown = false;
+    private boolean mediaPttPressed = false;
     private Settings mSettings;
     private MumlaConnectionNotification mNotification;
     private MumlaMessageNotification mMessageNotification;
@@ -354,18 +353,24 @@ public class MumlaService extends HumlaService implements
                 MediaSession.FLAG_HANDLES_MEDIA_BUTTONS |
                         MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS
         );
+        Intent mediaButtonIntent = new Intent(Intent.ACTION_MEDIA_BUTTON);
+        mediaButtonIntent.setComponent(new ComponentName(this, HardwareButtonReceiver.class));
+        PendingIntent mediaButtonPendingIntent = PendingIntent.getBroadcast(
+                this,
+                0,
+                mediaButtonIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+        mediaSession.setMediaButtonReceiver(mediaButtonPendingIntent);
 
         mediaSession.setCallback(new MediaSession.Callback() {
             @Override
             public boolean onMediaButtonEvent(Intent mediaButtonIntent) {
                 KeyEvent event = mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
-                if (event == null) return false;
-
-                long now = System.currentTimeMillis();
-                if (now - lastMediaButtonHandled < MEDIA_BUTTON_DEBOUNCE_MS) {
-                    return true;
+                if (event == null) {
+                    Log.i(TAG, "MediaSession event ignored: null key event");
+                    return false;
                 }
-                lastMediaButtonHandled = now;
 
                 int code = event.getKeyCode();
                 boolean isSupportedMediaPttKey =
@@ -374,23 +379,33 @@ public class MumlaService extends HumlaService implements
                                 || code == KeyEvent.KEYCODE_MEDIA_PLAY
                                 || code == KeyEvent.KEYCODE_MEDIA_PAUSE;
                 if (!isSupportedMediaPttKey) {
+                    Log.i(TAG, "MediaSession key ignored: code=" + code);
                     return false;
                 }
+                Log.i(TAG, "MediaSession key received: code=" + code
+                        + " action=" + event.getAction()
+                        + " repeat=" + event.getRepeatCount()
+                        + " connected=" + isConnectionEstablished()
+                        + " inputMethod=" + mSettings.getInputMethod());
 
-                String status = null;
-                if (event.getAction() == KeyEvent.ACTION_DOWN && !mediaTalkKeyDown) {
-                    mediaTalkKeyDown = true;
-                    status = TalkBroadcastReceiver.TALK_STATUS_DOWN;
-                } else if (event.getAction() == KeyEvent.ACTION_UP) {
-                    mediaTalkKeyDown = false;
-                    status = TalkBroadcastReceiver.TALK_STATUS_UP;
+                if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() > 0) {
+                    return true;
                 }
-
-                if (status != null) {
-                    Intent pttIntent = new Intent(TalkBroadcastReceiver.BROADCAST_TALK);
-                    pttIntent.setPackage(getPackageName());
-                    pttIntent.putExtra(TalkBroadcastReceiver.EXTRA_TALK_STATUS, status);
-                    sendBroadcast(pttIntent);
+                if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                    if (mediaPttPressed) {
+                        return true;
+                    }
+                    mediaPttPressed = true;
+                    onTalkKeyDown();
+                    return true;
+                }
+                if (event.getAction() == KeyEvent.ACTION_UP) {
+                    if (!mediaPttPressed) {
+                        return true;
+                    }
+                    mediaPttPressed = false;
+                    onTalkKeyUp();
+                    return true;
                 }
                 return true;
             }
@@ -428,6 +443,7 @@ public class MumlaService extends HumlaService implements
             mediaSession.release();
             mediaSession = null;
         }
+        mediaPttPressed = false;
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
         preferences.unregisterOnSharedPreferenceChangeListener(this);
@@ -489,9 +505,7 @@ public class MumlaService extends HumlaService implements
             unregisterReceiver(mTalkReceiver);
         } catch (IllegalArgumentException iae) {
         }
-        mediaTalkKeyDown = false;
-        lastMediaButtonHandled = 0;
-
+        mediaPttPressed = false;
         // Remove overlay if present.
         mChannelOverlay.hide();
 
@@ -701,6 +715,10 @@ public class MumlaService extends HumlaService implements
      */
     @Override
     public void onTalkKeyDown() {
+        Log.i(TAG, "onTalkKeyDown: connected=" + isConnectionEstablished()
+                + " inputMethod=" + mSettings.getInputMethod()
+                + " toggleMode=" + mSettings.isPushToTalkToggle()
+                + " isTalkingBefore=" + isTalking());
         if(isConnectionEstablished()
                 && Settings.ARRAY_INPUT_METHOD_PTT.equals(mSettings.getInputMethod())) {
             if (mSettings.isPushToTalkToggle()) {
@@ -709,6 +727,7 @@ public class MumlaService extends HumlaService implements
                 setTalkingState(true); // Start talking
             }
         }
+        Log.i(TAG, "onTalkKeyDown done: isTalkingAfter=" + isTalking());
     }
 
     /**
@@ -717,12 +736,17 @@ public class MumlaService extends HumlaService implements
      */
     @Override
     public void onTalkKeyUp() {
+        Log.i(TAG, "onTalkKeyUp: connected=" + isConnectionEstablished()
+                + " inputMethod=" + mSettings.getInputMethod()
+                + " toggleMode=" + mSettings.isPushToTalkToggle()
+                + " isTalkingBefore=" + isTalking());
         if(isConnectionEstablished()
                 && Settings.ARRAY_INPUT_METHOD_PTT.equals(mSettings.getInputMethod())) {
             if (!mSettings.isPushToTalkToggle() && isTalking()) {
                 setTalkingState(false); // Stop talking
             }
         }
+        Log.i(TAG, "onTalkKeyUp done: isTalkingAfter=" + isTalking());
     }
 
     @Override
