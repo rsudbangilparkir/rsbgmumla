@@ -17,11 +17,15 @@
 
 package se.lublin.mumla.service;
 
+import android.app.PendingIntent;
+import android.content.ComponentName;
 import android.content.BroadcastReceiver;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.media.AudioManager;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
 import android.net.Uri;
 import android.os.Binder;
 import android.os.Build;
@@ -30,6 +34,7 @@ import android.os.IBinder;
 import android.os.PowerManager;
 import android.speech.tts.TextToSpeech;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.widget.Toast;
 
 import androidx.preference.PreferenceManager;
@@ -53,7 +58,6 @@ import se.lublin.humla.util.HumlaException;
 import se.lublin.humla.util.HumlaObserver;
 import se.lublin.mumla.R;
 import se.lublin.mumla.Settings;
-import se.lublin.mumla.service.ipc.TalkBroadcastReceiver;
 import se.lublin.mumla.util.HtmlUtils;
 
 /**
@@ -70,12 +74,14 @@ public class MumlaService extends HumlaService implements
     public static final int PROXIMITY_SCREEN_OFF_WAKE_LOCK = 32;
     public static final int TTS_THRESHOLD = 250; // Maximum number of characters to read
     public static final int RECONNECT_DELAY = 10000;
-
+    private MediaSession mediaSession;
+    private boolean mediaPttPressed = false;
     private Settings mSettings;
     private MumlaConnectionNotification mNotification;
     private MumlaMessageNotification mMessageNotification;
     private MumlaReconnectNotification mReconnectNotification;
     /** Channel view overlay. */
+
     private MumlaOverlay mChannelOverlay;
     /** Proximity lock for handset mode. */
     private PowerManager.WakeLock mProximityLock;
@@ -92,6 +98,7 @@ public class MumlaService extends HumlaService implements
     private boolean mSuppressNotifications;
 
     private TextToSpeech mTTS;
+
     private TextToSpeech.OnInitListener mTTSInitListener = new TextToSpeech.OnInitListener() {
         @Override
         public void onInit(int status) {
@@ -144,17 +151,23 @@ public class MumlaService extends HumlaService implements
             }
         }
 
+
+
         @Override
         public void onDisconnected(HumlaException e) {
             if (mNotification != null) {
                 mNotification.hide();
                 mNotification = null;
             }
-            if (e != null && !mSuppressNotifications) {
+
+            if (e != null && !mSuppressNotifications && !isReconnecting()) {
                 mReconnectNotification =
-                        MumlaReconnectNotification.show(MumlaService.this,
+                        MumlaReconnectNotification.show(
+                                MumlaService.this,
                                 e.getMessage() + (mSettings.isTorEnabled() ? " (Tor)" : ""),
-                                isReconnecting(), MumlaService.this);
+                                false,
+                                MumlaService.this
+                        );
             }
         }
 
@@ -201,6 +214,8 @@ public class MumlaService extends HumlaService implements
                 requestAvatar(user.getSession());
             }
         }
+
+
 
         @Override
         public void onMessageLogged(IMessage message) {
@@ -316,6 +331,73 @@ public class MumlaService extends HumlaService implements
             mTTS = new TextToSpeech(this, mTTSInitListener);
 
         mTalkReceiver = new TalkBroadcastReceiver(this);
+
+        mediaSession = new MediaSession(this, "Mumla");
+        mediaSession.setFlags(
+                MediaSession.FLAG_HANDLES_MEDIA_BUTTONS |
+                        MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS
+        );
+        Intent mediaButtonIntent = new Intent(Intent.ACTION_MEDIA_BUTTON);
+        mediaButtonIntent.setComponent(new ComponentName(this, HardwareButtonReceiver.class));
+        PendingIntent mediaButtonPendingIntent = PendingIntent.getBroadcast(
+                this,
+                0,
+                mediaButtonIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+        mediaSession.setMediaButtonReceiver(mediaButtonPendingIntent);
+
+        mediaSession.setCallback(new MediaSession.Callback() {
+            @Override
+            public boolean onMediaButtonEvent(Intent mediaButtonIntent) {
+                KeyEvent event = mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
+                if (event == null) {
+                    return false;
+                }
+
+                int code = event.getKeyCode();
+                boolean isSupportedMediaPttKey =
+                        code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+                                || code == KeyEvent.KEYCODE_HEADSETHOOK
+                                || code == KeyEvent.KEYCODE_MEDIA_PLAY
+                                || code == KeyEvent.KEYCODE_MEDIA_PAUSE;
+                if (!isSupportedMediaPttKey) {
+                    return false;
+                }
+
+                if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() > 0) {
+                    return true;
+                }
+                if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                    if (mediaPttPressed) {
+                        return true;
+                    }
+                    mediaPttPressed = true;
+                    onTalkKeyDown();
+                    return true;
+                }
+                if (event.getAction() == KeyEvent.ACTION_UP) {
+                    if (!mediaPttPressed) {
+                        return true;
+                    }
+                    mediaPttPressed = false;
+                    onTalkKeyUp();
+                    return true;
+                }
+                return true;
+            }
+        });
+        PlaybackState state = new PlaybackState.Builder()
+                .setActions(
+                        PlaybackState.ACTION_PLAY
+                                | PlaybackState.ACTION_PAUSE
+                                | PlaybackState.ACTION_PLAY_PAUSE
+                )
+                .setState(PlaybackState.STATE_PAUSED, 0, 0f)
+                .build();
+        mediaSession.setPlaybackState(state);
+
+        mediaSession.setActive(true);
     }
 
     @Override
@@ -333,6 +415,12 @@ public class MumlaService extends HumlaService implements
             mReconnectNotification.hide();
             mReconnectNotification = null;
         }
+        if (mediaSession != null) {
+            mediaSession.setActive(false);
+            mediaSession.release();
+            mediaSession = null;
+        }
+        mediaPttPressed = false;
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
         preferences.unregisterOnSharedPreferenceChangeListener(this);
@@ -372,7 +460,6 @@ public class MumlaService extends HumlaService implements
         if(mSettings.isMuted() || mSettings.isDeafened()) {
             setSelfMuteDeafState(mSettings.isMuted(), mSettings.isDeafened());
         }
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             registerReceiver(mTalkReceiver, new IntentFilter(TalkBroadcastReceiver.BROADCAST_TALK), RECEIVER_EXPORTED);
         } else {
@@ -395,7 +482,7 @@ public class MumlaService extends HumlaService implements
             unregisterReceiver(mTalkReceiver);
         } catch (IllegalArgumentException iae) {
         }
-
+        mediaPttPressed = false;
         // Remove overlay if present.
         mChannelOverlay.hide();
 
@@ -425,7 +512,7 @@ public class MumlaService extends HumlaService implements
             case Settings.PREF_HANDSET_MODE:
                 setProximitySensorOn(isConnectionEstablished() && mSettings.isHandsetMode());
                 changedExtras.putInt(HumlaService.EXTRAS_AUDIO_STREAM, mSettings.isHandsetMode() ?
-                                     AudioManager.STREAM_VOICE_CALL : AudioManager.STREAM_MUSIC);
+                        AudioManager.STREAM_VOICE_CALL : AudioManager.STREAM_MUSIC);
                 break;
             case Settings.PREF_THRESHOLD:
                 changedExtras.putFloat(HumlaService.EXTRAS_DETECTION_THRESHOLD,
@@ -456,10 +543,6 @@ public class MumlaService extends HumlaService implements
             case Settings.PREF_PREPROCESSOR_ENABLED:
                 changedExtras.putBoolean(EXTRAS_ENABLE_PREPROCESSOR,
                         mSettings.isPreprocessorEnabled());
-                break;
-            case Settings.PREF_ECHO_CANCELLATION_METHOD:
-                changedExtras.putString(EXTRAS_ECHO_CANCELLATION_METHOD,
-                        mSettings.getEchoCancellationMethod());
                 break;
             case Settings.PREF_PTT_SOUND:
                 mPTTSoundEnabled = mSettings.isPttSoundEnabled();
@@ -611,7 +694,9 @@ public class MumlaService extends HumlaService implements
     public void onTalkKeyDown() {
         if(isConnectionEstablished()
                 && Settings.ARRAY_INPUT_METHOD_PTT.equals(mSettings.getInputMethod())) {
-            if (!mSettings.isPushToTalkToggle() && !isTalking()) {
+            if (mSettings.isPushToTalkToggle()) {
+                setTalkingState(!isTalking()); // Toggle talk state
+            } else if (!isTalking()) {
                 setTalkingState(true); // Start talking
             }
         }
@@ -625,9 +710,7 @@ public class MumlaService extends HumlaService implements
     public void onTalkKeyUp() {
         if(isConnectionEstablished()
                 && Settings.ARRAY_INPUT_METHOD_PTT.equals(mSettings.getInputMethod())) {
-            if (mSettings.isPushToTalkToggle()) {
-                setTalkingState(!isTalking()); // Toggle talk state
-            } else if (isTalking()) {
+            if (!mSettings.isPushToTalkToggle() && isTalking()) {
                 setTalkingState(false); // Stop talking
             }
         }

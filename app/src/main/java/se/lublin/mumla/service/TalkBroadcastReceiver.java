@@ -1,0 +1,71 @@
+/*
+ * Copyright (C) 2014 Andrew Comminos
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+package se.lublin.mumla.service;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.util.Log;
+
+import se.lublin.humla.IHumlaSession;
+
+public class TalkBroadcastReceiver extends BroadcastReceiver {
+    private static final String TAG = "PTT-BCAST";
+    public static final String BROADCAST_TALK = "se.lublin.mumla.action.TALK";
+    public static final String EXTRA_TALK_STATUS = "status";
+    public static final String TALK_STATUS_ON = "on";
+    public static final String TALK_STATUS_OFF = "off";
+    public static final String TALK_STATUS_TOGGLE = "toggle";
+    public static final String TALK_STATUS_DOWN = "down";
+    public static final String TALK_STATUS_UP = "up";
+
+    private final IMumlaService mService;
+
+    public TalkBroadcastReceiver(IMumlaService service) {
+        mService = service;
+    }
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (!BROADCAST_TALK.equals(intent.getAction())) {
+            return;
+        }
+        Log.i(TAG, "Received talk broadcast");
+        if (!mService.isConnected()) {
+            Log.i(TAG, "Ignored talk broadcast: service not connected");
+            return;
+        }
+        IHumlaSession session = mService.HumlaSession();
+        String status = intent.getStringExtra(EXTRA_TALK_STATUS);
+        if (status == null) {
+            status = TALK_STATUS_TOGGLE;
+        }
+        Log.i(TAG, "Handling talk status: " + status + ", currentlyTalking=" + session.isTalking());
+        if (TALK_STATUS_DOWN.equals(status)) {
+            mService.onTalkKeyDown();
+        } else if (TALK_STATUS_UP.equals(status)) {
+            mService.onTalkKeyUp();
+        } else if (TALK_STATUS_ON.equals(status)) {
+            session.setTalkingState(true);
+        } else if (TALK_STATUS_OFF.equals(status)) {
+            session.setTalkingState(false);
+        } else if (TALK_STATUS_TOGGLE.equals(status)) {
+            session.setTalkingState(!session.isTalking());
+        }
+    }
+}

@@ -123,7 +123,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     private IMumlaService mService;
     private MumlaDatabase mDatabase;
     private Settings mSettings;
-
+    public static boolean toogleformediasession = false;
     private ActionBarDrawerToggle mDrawerToggle;
     private DrawerLayout mDrawerLayout;
     private DrawerAdapter mDrawerAdapter;
@@ -476,6 +476,23 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
             return true;
         }
         return super.onKeyUp(keyCode, event);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (isHeadsetMediaKey(event.getKeyCode())
+                && event.getAction() == KeyEvent.ACTION_DOWN
+                && event.getRepeatCount() > 0) {
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    private boolean isHeadsetMediaKey(int keyCode) {
+        return keyCode == KeyEvent.KEYCODE_HEADSETHOOK
+                || keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+                || keyCode == KeyEvent.KEYCODE_MEDIA_PLAY
+                || keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE;
     }
 
     @Override
