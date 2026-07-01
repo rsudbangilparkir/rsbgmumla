@@ -146,11 +146,13 @@ public class MumlaService extends HumlaService implements
 
         @Override
         public void onDisconnected(HumlaException e) {
-            if (mNotification != null) {
+            if (e != null && isReconnecting()) {
+                keepForegroundAliveWhileReconnecting(e);
+            } else if (mNotification != null) {
                 mNotification.hide();
                 mNotification = null;
             }
-            if (e != null && !mSuppressNotifications) {
+            if (e != null && !mSuppressNotifications && !isReconnecting()) {
                 mReconnectNotification =
                         MumlaReconnectNotification.show(MumlaService.this,
                                 e.getMessage() + (mSettings.isTorEnabled() ? " (Tor)" : ""),
@@ -316,6 +318,17 @@ public class MumlaService extends HumlaService implements
             mTTS = new TextToSpeech(this, mTTSInitListener);
 
         mTalkReceiver = new TalkBroadcastReceiver(this);
+    }
+
+    private void keepForegroundAliveWhileReconnecting(HumlaException e) {
+        if (mNotification == null || mSuppressNotifications) {
+            return;
+        }
+
+        mNotification.setCustomTicker(getString(R.string.mumlaDisconnected));
+        mNotification.setCustomContentText(getString(R.string.attempting_reconnect, e.getMessage()));
+        mNotification.setActionsShown(false);
+        mNotification.show();
     }
 
     @Override
