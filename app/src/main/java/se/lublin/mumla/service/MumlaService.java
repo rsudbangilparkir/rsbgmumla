@@ -54,6 +54,7 @@ import se.lublin.humla.util.HumlaObserver;
 import se.lublin.mumla.R;
 import se.lublin.mumla.Settings;
 import se.lublin.mumla.service.ipc.TalkBroadcastReceiver;
+import se.lublin.mumla.ptt.Ypc21BlePttInput;
 import se.lublin.mumla.util.HtmlUtils;
 
 /**
@@ -115,6 +116,7 @@ public class MumlaService extends HumlaService implements
     };
 
     private BroadcastReceiver mTalkReceiver;
+    private Ypc21BlePttInput mYpc21BlePttInput;
 
     private HumlaObserver mObserver = new HumlaObserver() {
         @Override
@@ -342,6 +344,7 @@ public class MumlaService extends HumlaService implements
             e.printStackTrace();
         }
 
+        stopYpc21BlePttInput();
         unregisterObserver(mObserver);
         if(mTTS != null) mTTS.shutdown();
         mMessageLog = null;
@@ -379,6 +382,7 @@ public class MumlaService extends HumlaService implements
             registerReceiver(mTalkReceiver, new IntentFilter(TalkBroadcastReceiver.BROADCAST_TALK));
         }
 
+        startYpc21BlePttInput();
         if (mSettings.isHotCornerEnabled()) {
             mHotCorner.setShown(true);
         }
@@ -396,6 +400,7 @@ public class MumlaService extends HumlaService implements
         } catch (IllegalArgumentException iae) {
         }
 
+        stopYpc21BlePttInput();
         // Remove overlay if present.
         mChannelOverlay.hide();
 
@@ -659,6 +664,44 @@ public class MumlaService extends HumlaService implements
     @Override
     public void setSuppressNotifications(boolean suppressNotifications) {
         mSuppressNotifications = suppressNotifications;
+    }
+
+
+    private void startYpc21BlePttInput() {
+        if (mYpc21BlePttInput == null) {
+            mYpc21BlePttInput = new Ypc21BlePttInput(this, new Ypc21BlePttInput.Listener() {
+                @Override
+                public void onPressed() {
+                    Log.d(TAG, "YPC21 BLE PTT pressed.");
+                    onTalkKeyDown();
+                }
+
+                @Override
+                public void onReleased() {
+                    Log.d(TAG, "YPC21 BLE PTT released.");
+                    onTalkKeyUp();
+                }
+
+                @Override
+                public void onStatus(String message) {
+                    Log.d(TAG, message);
+                }
+
+                @Override
+                public void onWarning(String message) {
+                    Log.w(TAG, message);
+                    logWarning(message);
+                }
+            });
+        }
+
+        mYpc21BlePttInput.start();
+    }
+
+    private void stopYpc21BlePttInput() {
+        if (mYpc21BlePttInput != null) {
+            mYpc21BlePttInput.stop();
+        }
     }
 
     public static class MumlaBinder extends Binder {
