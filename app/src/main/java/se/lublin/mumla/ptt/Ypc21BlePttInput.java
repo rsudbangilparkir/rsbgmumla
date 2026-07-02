@@ -40,7 +40,6 @@ import java.util.UUID;
 public class Ypc21BlePttInput {
     private static final String TAG = Ypc21BlePttInput.class.getName();
 
-    private static final String DEFAULT_DEVICE_ADDRESS = "A4:C1:38:D4:02:4F";
 
     private static final UUID YPC21_SERVICE_UUID =
             UUID.fromString("0000ffe0-0000-1000-8000-00805f9b34fb");
@@ -61,6 +60,7 @@ public class Ypc21BlePttInput {
 
     private final Context mContext;
     private final Listener mListener;
+    private final String mDeviceAddress;
     private final Handler mMainHandler;
 
     private BluetoothGatt mGatt;
@@ -69,8 +69,9 @@ public class Ypc21BlePttInput {
     private boolean mConnected;
     private boolean mLastPressed;
 
-    public Ypc21BlePttInput(Context context, Listener listener) {
+    public Ypc21BlePttInput(Context context, String deviceAddress, Listener listener) {
         mContext = context.getApplicationContext();
+        mDeviceAddress = deviceAddress;
         mListener = listener;
         mMainHandler = new Handler(Looper.getMainLooper());
     }
@@ -101,8 +102,8 @@ public class Ypc21BlePttInput {
                     return;
                 }
 
-                status("YPC21 BLE PTT: ansluter direkt till " + DEFAULT_DEVICE_ADDRESS);
-                BluetoothDevice device = adapter.getRemoteDevice(DEFAULT_DEVICE_ADDRESS);
+                status("YPC21 BLE PTT: ansluter direkt till " + mDeviceAddress);
+                BluetoothDevice device = adapter.getRemoteDevice(mDeviceAddress);
                 connect(device);
 
                 mMainHandler.postDelayed(mDirectConnectTimeoutRunnable, DIRECT_CONNECT_TIMEOUT_MS);
@@ -266,7 +267,7 @@ public class Ypc21BlePttInput {
             }
 
             String address = device.getAddress();
-            if (DEFAULT_DEVICE_ADDRESS.equalsIgnoreCase(address) || advertisesYpc21Service(result)) {
+            if (mDeviceAddress.equalsIgnoreCase(address) || advertisesYpc21Service(result)) {
                 status("YPC21 BLE PTT: hittade kandidat " + address);
                 connect(device);
             }

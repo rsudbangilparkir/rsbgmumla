@@ -469,6 +469,10 @@ public class MumlaService extends HumlaService implements
             case Settings.PREF_PTT_SOUND:
                 mPTTSoundEnabled = mSettings.isPttSoundEnabled();
                 break;
+            case Settings.PREF_YPC21_BLE_PTT_ENABLED:
+            case Settings.PREF_YPC21_BLE_PTT_ADDRESS:
+                restartYpc21BlePttInput();
+                break;
             case Settings.PREF_INPUT_QUALITY:
                 changedExtras.putInt(EXTRAS_INPUT_QUALITY, mSettings.getInputQuality());
                 break;
@@ -668,8 +672,13 @@ public class MumlaService extends HumlaService implements
 
 
     private void startYpc21BlePttInput() {
+        if (!isConnectionEstablished() || !mSettings.isYpc21BlePttEnabled()) {
+            stopYpc21BlePttInput();
+            return;
+        }
+
         if (mYpc21BlePttInput == null) {
-            mYpc21BlePttInput = new Ypc21BlePttInput(this, new Ypc21BlePttInput.Listener() {
+            mYpc21BlePttInput = new Ypc21BlePttInput(this, mSettings.getYpc21BlePttAddress(), new Ypc21BlePttInput.Listener() {
                 @Override
                 public void onPressed() {
                     Log.d(TAG, "YPC21 BLE PTT pressed.");
@@ -702,6 +711,12 @@ public class MumlaService extends HumlaService implements
         if (mYpc21BlePttInput != null) {
             mYpc21BlePttInput.stop();
         }
+    }
+
+    private void restartYpc21BlePttInput() {
+        stopYpc21BlePttInput();
+        mYpc21BlePttInput = null;
+        startYpc21BlePttInput();
     }
 
     public static class MumlaBinder extends Binder {

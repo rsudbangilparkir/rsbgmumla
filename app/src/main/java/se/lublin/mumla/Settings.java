@@ -141,6 +141,11 @@ public class Settings {
     public static final String PREF_PTT_SOUND = "ptt_sound";
     public static final boolean DEFAULT_PTT_SOUND = false;
 
+    public static final String PREF_YPC21_BLE_PTT_ENABLED = "ypc21BlePttEnabled";
+    public static final boolean DEFAULT_YPC21_BLE_PTT_ENABLED = false;
+    public static final String PREF_YPC21_BLE_PTT_ADDRESS = "ypc21BlePttAddress";
+    public static final String DEFAULT_YPC21_BLE_PTT_ADDRESS = "A4:C1:38:D4:02:4F";
+
     public static final String PREF_PREPROCESSOR_ENABLED = "preprocessor_enabled";
     public static final boolean DEFAULT_PREPROCESSOR_ENABLED = true;
 
@@ -356,6 +361,18 @@ public class Settings {
 
     public boolean isPttSoundEnabled() {
         return preferences.getBoolean(PREF_PTT_SOUND, DEFAULT_PTT_SOUND);
+    }
+
+    public boolean isYpc21BlePttEnabled() {
+        return preferences.getBoolean(PREF_YPC21_BLE_PTT_ENABLED, DEFAULT_YPC21_BLE_PTT_ENABLED);
+    }
+
+    public String getYpc21BlePttAddress() {
+        String address = preferences.getString(PREF_YPC21_BLE_PTT_ADDRESS, DEFAULT_YPC21_BLE_PTT_ADDRESS);
+        if (address == null || address.trim().isEmpty()) {
+            return DEFAULT_YPC21_BLE_PTT_ADDRESS;
+        }
+        return address.trim();
     }
 
     public boolean isPreprocessorEnabled() {
