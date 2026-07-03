@@ -94,9 +94,9 @@
     <string name="pref_show_user_count_summary">Visar antalet användare i en kanals underkanaler.</string>
     <string name="pref_start_up_in_pinned_mode">Visa bara fästade kanaler</string>
     <string name="pref_start_upIn_pinned_mode_sum">Aktiverar läget \"Fastnålade kanaler\" efter anslutning (döljer kanaler som inte är fastnålade).</string>
-    <string name="ypc21BlePttEnabled">YPC21 Bluetooth PTT</string>
-    <string name="ypc21BlePttEnabledSum">Använd en YPC21/PTT-Z01 Bluetooth LE-knapp som Push-to-talk.</string>
-    <string name="ypc21BlePttAddress">YPC21-enhetsadress</string>
-    <string name="ypc21BlePttAddressSum">Bluetooth-adressen att ansluta till. Standardvärdet är den testade YPC21-knappen.</string>
+    <string name="ypc21BlePttEnabled">Bluetooth LE PTT</string>
+    <string name="ypc21BlePttEnabledSum">Använd en kompatibel Bluetooth LE-knapp som Push-to-talk. Testad med YPC21/PTT-Z01.</string>
+    <string name="ypc21BlePttAddress">Bluetooth LE PTT-enhetsadress</string>
+    <string name="ypc21BlePttAddressSum">Bluetooth-adressen att ansluta till. Behåll den testade YPC21/PTT-Z01-adressen eller ange en annan kompatibel knapp.</string>
     <string name="blePttPermissionsRequired">Bluetooth-behörigheter krävs för BLE Push-to-talk.</string>
 </resources>
