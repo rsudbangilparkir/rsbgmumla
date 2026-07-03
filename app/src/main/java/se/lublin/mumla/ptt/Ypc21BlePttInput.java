@@ -86,29 +86,29 @@ public class Ypc21BlePttInput {
             mLastPressed = false;
 
             if (!hasBluetoothConnectPermission()) {
-                warn("YPC21 BLE PTT saknar BLUETOOTH_CONNECT-behörighet.");
+                warn("YPC21 BLE PTT is missing BLUETOOTH_CONNECT permission.");
                 return;
             }
 
             BluetoothAdapter adapter = getBluetoothAdapter();
             if (adapter == null) {
-                warn("YPC21 BLE PTT: Bluetooth-adapter saknas.");
+                warn("YPC21 BLE PTT: Bluetooth adapter is unavailable.");
                 return;
             }
 
             try {
                 if (!adapter.isEnabled()) {
-                    warn("YPC21 BLE PTT: Bluetooth är avstängt.");
+                    warn("YPC21 BLE PTT: Bluetooth is turned off.");
                     return;
                 }
 
-                status("YPC21 BLE PTT: ansluter direkt till " + mDeviceAddress);
+                status("YPC21 BLE PTT: connecting directly to " + mDeviceAddress);
                 BluetoothDevice device = adapter.getRemoteDevice(mDeviceAddress);
                 connect(device);
 
                 mMainHandler.postDelayed(mDirectConnectTimeoutRunnable, DIRECT_CONNECT_TIMEOUT_MS);
             } catch (IllegalArgumentException | SecurityException e) {
-                warn("YPC21 BLE PTT: direktanslutning misslyckades: " + e.getMessage());
+                warn("YPC21 BLE PTT: direct connection failed: " + e.getMessage());
                 startScan(true);
             }
         });
@@ -135,7 +135,7 @@ public class Ypc21BlePttInput {
             return;
         }
 
-        status("YPC21 BLE PTT: direktanslutning timeout, skannar.");
+        status("YPC21 BLE PTT: direct connection timed out, scanning.");
         closeGatt();
         startScan(true);
         scheduleUnfilteredScan();
@@ -146,7 +146,7 @@ public class Ypc21BlePttInput {
             return;
         }
 
-        status("YPC21 BLE PTT: byter till ofiltrerad scan.");
+        status("YPC21 BLE PTT: switching to unfiltered scan.");
         startScan(false);
     };
 
@@ -158,7 +158,7 @@ public class Ypc21BlePttInput {
 
     private void connect(BluetoothDevice device) {
         if (!hasBluetoothConnectPermission()) {
-            warn("YPC21 BLE PTT saknar BLUETOOTH_CONNECT-behörighet.");
+            warn("YPC21 BLE PTT is missing BLUETOOTH_CONNECT permission.");
             return;
         }
 
@@ -171,28 +171,28 @@ public class Ypc21BlePttInput {
             } else {
                 mGatt = device.connectGatt(mContext, false, mGattCallback);
             }
-            status("YPC21 BLE PTT: ansluter till " + device.getAddress());
+            status("YPC21 BLE PTT: connecting to " + device.getAddress());
         } catch (SecurityException e) {
-            warn("YPC21 BLE PTT: connect nekades: " + e.getMessage());
+            warn("YPC21 BLE PTT: connect was denied: " + e.getMessage());
         }
     }
 
     private void startScan(boolean filtered) {
         if (!hasBluetoothScanPermission()) {
-            warn("YPC21 BLE PTT saknar BLE scan-behörighet.");
+            warn("YPC21 BLE PTT is missing BLE scan permission.");
             return;
         }
 
         BluetoothAdapter adapter = getBluetoothAdapter();
         if (adapter == null) {
-            warn("YPC21 BLE PTT: Bluetooth-adapter saknas.");
+            warn("YPC21 BLE PTT: Bluetooth adapter is unavailable.");
             return;
         }
 
         try {
             BluetoothLeScanner scanner = adapter.getBluetoothLeScanner();
             if (scanner == null) {
-                warn("YPC21 BLE PTT: BLE scanner saknas.");
+                warn("YPC21 BLE PTT: BLE scanner is unavailable.");
                 return;
             }
 
@@ -213,7 +213,7 @@ public class Ypc21BlePttInput {
 
                 @Override
                 public void onScanFailed(int errorCode) {
-                    warn("YPC21 BLE PTT: scan misslyckades: " + errorCode);
+                    warn("YPC21 BLE PTT: scan failed: " + errorCode);
                 }
             };
 
@@ -226,13 +226,13 @@ public class Ypc21BlePttInput {
                         .setServiceUuid(new ParcelUuid(YPC21_SERVICE_UUID))
                         .build();
                 scanner.startScan(Collections.singletonList(filter), settings, mScanCallback);
-                status("YPC21 BLE PTT: skannar filtrerat efter FFE0.");
+                status("YPC21 BLE PTT: scanning for FFE0 service.");
             } else {
                 scanner.startScan(mScanCallback);
-                status("YPC21 BLE PTT: skannar ofiltrerat.");
+                status("YPC21 BLE PTT: scanning without service filter.");
             }
         } catch (SecurityException e) {
-            warn("YPC21 BLE PTT: scan nekades: " + e.getMessage());
+            warn("YPC21 BLE PTT: scan was denied: " + e.getMessage());
         }
     }
 
@@ -249,7 +249,7 @@ public class Ypc21BlePttInput {
                 scanner.stopScan(mScanCallback);
             }
         } catch (SecurityException e) {
-            Log.w(TAG, "YPC21 BLE PTT: stopScan nekades.", e);
+            Log.w(TAG, "YPC21 BLE PTT: stopScan was denied.", e);
         } finally {
             mScanCallback = null;
         }
@@ -268,11 +268,11 @@ public class Ypc21BlePttInput {
 
             String address = device.getAddress();
             if (mDeviceAddress.equalsIgnoreCase(address) || advertisesYpc21Service(result)) {
-                status("YPC21 BLE PTT: hittade kandidat " + address);
+                status("YPC21 BLE PTT: found candidate " + address);
                 connect(device);
             }
         } catch (SecurityException e) {
-            warn("YPC21 BLE PTT: scan-resultat nekades: " + e.getMessage());
+            warn("YPC21 BLE PTT: scan result access was denied: " + e.getMessage());
         }
     }
 
@@ -297,11 +297,11 @@ public class Ypc21BlePttInput {
 
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
                     mConnected = true;
-                    status("YPC21 BLE PTT: ansluten.");
+                    status("YPC21 BLE PTT: connected.");
                     try {
                         gatt.discoverServices();
                     } catch (SecurityException e) {
-                        warn("YPC21 BLE PTT: discoverServices nekades: " + e.getMessage());
+                        warn("YPC21 BLE PTT: discoverServices was denied: " + e.getMessage());
                     }
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                     boolean wasConnected = mConnected;
@@ -311,8 +311,8 @@ public class Ypc21BlePttInput {
 
                     if (mStarted) {
                         status(wasConnected
-                                ? "YPC21 BLE PTT: frånkopplad, skannar igen."
-                                : "YPC21 BLE PTT: anslutning misslyckades, skannar.");
+                                ? "YPC21 BLE PTT: disconnected, scanning again."
+                                : "YPC21 BLE PTT: connection failed, scanning.");
                         startScan(true);
                         scheduleUnfilteredScan();
                     }
@@ -347,38 +347,38 @@ public class Ypc21BlePttInput {
         try {
             BluetoothGattService service = gatt.getService(YPC21_SERVICE_UUID);
             if (service == null) {
-                warn("YPC21 BLE PTT: FFE0-service saknas.");
+                warn("YPC21 BLE PTT: FFE0 service is missing.");
                 return;
             }
 
             BluetoothGattCharacteristic characteristic =
                     service.getCharacteristic(YPC21_CHARACTERISTIC_UUID);
             if (characteristic == null) {
-                warn("YPC21 BLE PTT: FFE1-characteristic saknas.");
+                warn("YPC21 BLE PTT: FFE1 characteristic is missing.");
                 return;
             }
 
             if (!gatt.setCharacteristicNotification(characteristic, true)) {
-                warn("YPC21 BLE PTT: kunde inte aktivera notification lokalt.");
+                warn("YPC21 BLE PTT: could not enable local notifications.");
                 return;
             }
 
             BluetoothGattDescriptor descriptor =
                     characteristic.getDescriptor(CLIENT_CHARACTERISTIC_CONFIG_UUID);
             if (descriptor == null) {
-                warn("YPC21 BLE PTT: CCCD saknas.");
+                warn("YPC21 BLE PTT: CCCD is missing.");
                 return;
             }
 
             descriptor.setValue(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
             if (!gatt.writeDescriptor(descriptor)) {
-                warn("YPC21 BLE PTT: kunde inte skriva CCCD.");
+                warn("YPC21 BLE PTT: could not write CCCD.");
                 return;
             }
 
-            status("YPC21 BLE PTT: notification aktiverad.");
+            status("YPC21 BLE PTT: notifications enabled.");
         } catch (SecurityException e) {
-            warn("YPC21 BLE PTT: notification nekades: " + e.getMessage());
+            warn("YPC21 BLE PTT: notification setup was denied: " + e.getMessage());
         }
     }
 
@@ -393,7 +393,7 @@ public class Ypc21BlePttInput {
         } else if (first == 0x00) {
             emitPressed(false);
         } else {
-            status("YPC21 BLE PTT: okänt notify-värde 0x" + Integer.toHexString(first));
+            status("YPC21 BLE PTT: unknown notification value 0x" + Integer.toHexString(first));
         }
     }
 
@@ -428,15 +428,15 @@ public class Ypc21BlePttInput {
         try {
             oldGatt.disconnect();
         } catch (SecurityException e) {
-            Log.w(TAG, "YPC21 BLE PTT: disconnect nekades.", e);
+            Log.w(TAG, "YPC21 BLE PTT: disconnect was denied.", e);
         } catch (RuntimeException e) {
-            Log.w(TAG, "YPC21 BLE PTT: disconnect misslyckades.", e);
+            Log.w(TAG, "YPC21 BLE PTT: disconnect failed.", e);
         }
 
         try {
             oldGatt.close();
         } catch (RuntimeException e) {
-            Log.w(TAG, "YPC21 BLE PTT: close misslyckades.", e);
+            Log.w(TAG, "YPC21 BLE PTT: close failed.", e);
         }
     }
 
