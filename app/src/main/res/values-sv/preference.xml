@@ -97,6 +97,6 @@
     <string name="blePttEnabled">Bluetooth LE PTT</string>
     <string name="blePttEnabledSum">Använd en kompatibel Bluetooth LE-knapp som Push-to-talk. Testad med YPC21/PTT-Z01.</string>
     <string name="blePttAddress">Bluetooth LE PTT-enhetsadress</string>
-    <string name="blePttAddressSum">Bluetooth-adressen att ansluta till. Behåll den testade YPC21/PTT-Z01-adressen eller ange en annan kompatibel knapp.</string>
+    <string name="blePttAddressSum">Bluetooth-adressen för Push-to-talk-knappen att ansluta till.</string>
     <string name="blePttPermissionsRequired">Bluetooth-behörigheter krävs för BLE Push-to-talk.</string>
 </resources>

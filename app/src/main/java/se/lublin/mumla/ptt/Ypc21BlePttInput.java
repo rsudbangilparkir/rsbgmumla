@@ -13,7 +13,6 @@ import android.bluetooth.BluetoothProfile;
 import android.bluetooth.le.BluetoothLeScanner;
 import android.bluetooth.le.ScanCallback;
 import android.bluetooth.le.ScanFilter;
-import android.bluetooth.le.ScanRecord;
 import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
 import android.content.Context;
@@ -71,7 +70,7 @@ public class Ypc21BlePttInput {
 
     public Ypc21BlePttInput(Context context, String deviceAddress, Listener listener) {
         mContext = context.getApplicationContext();
-        mDeviceAddress = deviceAddress;
+        mDeviceAddress = deviceAddress == null ? "" : deviceAddress.trim();
         mListener = listener;
         mMainHandler = new Handler(Looper.getMainLooper());
     }
@@ -102,6 +101,16 @@ public class Ypc21BlePttInput {
                     return;
                 }
 
+                if (mDeviceAddress.isEmpty()) {
+                    warn("BLE PTT: device address is not configured.");
+                    return;
+                }
+
+                if (!BluetoothAdapter.checkBluetoothAddress(mDeviceAddress)) {
+                    warn("BLE PTT: invalid device address.");
+                    return;
+                }
+
                 status("BLE PTT: connecting directly to " + mDeviceAddress);
                 BluetoothDevice device = adapter.getRemoteDevice(mDeviceAddress);
                 connect(device);
@@ -110,6 +119,7 @@ public class Ypc21BlePttInput {
             } catch (IllegalArgumentException | SecurityException e) {
                 warn("BLE PTT: direct connection failed: " + e.getMessage());
                 startScan(true);
+                scheduleUnfilteredScan();
             }
         });
     }
@@ -267,24 +277,17 @@ public class Ypc21BlePttInput {
             }
 
             String address = device.getAddress();
-            if (mDeviceAddress.equalsIgnoreCase(address) || advertisesYpc21Service(result)) {
-                status("BLE PTT: found candidate " + address);
-                connect(device);
+            if (!mDeviceAddress.equalsIgnoreCase(address)) {
+                return;
             }
+
+            status("BLE PTT: found configured device " + address);
+            connect(device);
         } catch (SecurityException e) {
             warn("BLE PTT: scan result access was denied: " + e.getMessage());
         }
     }
 
-    private boolean advertisesYpc21Service(ScanResult result) {
-        ScanRecord record = result.getScanRecord();
-        if (record == null) {
-            return false;
-        }
-
-        List<ParcelUuid> serviceUuids = record.getServiceUuids();
-        return serviceUuids != null && serviceUuids.contains(new ParcelUuid(YPC21_SERVICE_UUID));
-    }
 
     private final BluetoothGattCallback mGattCallback = new BluetoothGattCallback() {
         @Override

@@ -145,7 +145,7 @@ public class Settings {
     public static final String PREF_BLE_PTT_ENABLED = "ypc21BlePttEnabled";
     public static final boolean DEFAULT_BLE_PTT_ENABLED = false;
     public static final String PREF_BLE_PTT_ADDRESS = "ypc21BlePttAddress";
-    public static final String DEFAULT_BLE_PTT_ADDRESS = "A4:C1:38:D4:02:4F";
+    public static final String DEFAULT_BLE_PTT_ADDRESS = "";
 
     public static final String PREF_PREPROCESSOR_ENABLED = "preprocessor_enabled";
     public static final boolean DEFAULT_PREPROCESSOR_ENABLED = true;
@@ -370,10 +370,7 @@ public class Settings {
 
     public String getBlePttAddress() {
         String address = preferences.getString(PREF_BLE_PTT_ADDRESS, DEFAULT_BLE_PTT_ADDRESS);
-        if (address == null || address.trim().isEmpty()) {
-            return DEFAULT_BLE_PTT_ADDRESS;
-        }
-        return address.trim();
+        return address == null ? DEFAULT_BLE_PTT_ADDRESS : address.trim();
     }
 
     public boolean isPreprocessorEnabled() {

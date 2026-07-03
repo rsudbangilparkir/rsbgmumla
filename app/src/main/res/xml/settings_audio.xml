@@ -89,7 +89,7 @@
             android:title="@string/blePttEnabled"
             app:iconSpaceReserved="false"/>
         <EditTextPreference
-            android:defaultValue="A4:C1:38:D4:02:4F"
+            android:defaultValue=""
             android:dependency="ypc21BlePttEnabled"
             android:key="ypc21BlePttAddress"
             android:summary="@string/blePttAddressSum"
