@@ -145,6 +145,7 @@ public class Settings {
     public static final String PREF_BLE_PTT_ENABLED = "ypc21BlePttEnabled";
     public static final boolean DEFAULT_BLE_PTT_ENABLED = false;
     public static final String PREF_BLE_PTT_ADDRESS = "ypc21BlePttAddress";
+    public static final String PREF_BLE_PTT_FIND = "blePttFind";
     public static final String DEFAULT_BLE_PTT_ADDRESS = "";
 
     public static final String PREF_PREPROCESSOR_ENABLED = "preprocessor_enabled";

@@ -95,6 +95,12 @@
             android:summary="@string/blePttAddressSum"
             android:title="@string/blePttAddress"
             app:iconSpaceReserved="false"/>
+        <Preference
+            android:dependency="ypc21BlePttEnabled"
+            android:key="blePttFind"
+            android:summary="@string/blePttFindSum"
+            android:title="@string/blePttFind"
+            app:iconSpaceReserved="false"/>
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="hidePtt"

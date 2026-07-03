@@ -130,4 +130,16 @@
     <string name="pref_start_up_in_pinned_mode">Pinned channels mode</string>
     <string name="pref_start_upIn_pinned_mode_sum">Enables \"Pinned channels\" mode after connecting (hides channels that are not pinned).</string>
     <string name="blePttPermissionsRequired">Bluetooth permissions are required for BLE push-to-talk.</string>
+    <string name="blePttFind">Find Bluetooth LE PTT button</string>
+    <string name="blePttFindSum">Scan and choose a nearby compatible push-to-talk button.</string>
+    <string name="blePttScanTitle">Find Bluetooth LE PTT button</string>
+    <string name="blePttScanMessage">Scanning for compatible push-to-talk buttons…</string>
+    <string name="blePttSelectTitle">Select Bluetooth LE PTT button</string>
+    <string name="blePttSelectMessage">Select a button from the list.</string>
+    <string name="blePttScanNoDevices">No compatible Bluetooth LE PTT buttons found.</string>
+    <string name="blePttScanFailed">Bluetooth LE PTT scan failed.</string>
+    <string name="blePttUnknownDevice">Unknown BLE PTT device</string>
+    <string name="blePttCurrentDevice">Current BLE PTT device</string>
+    <string name="blePttCurrentMarker">current</string>
+    <string name="blePttSelected">Selected Bluetooth LE PTT address: %1$s</string>
 </resources>
