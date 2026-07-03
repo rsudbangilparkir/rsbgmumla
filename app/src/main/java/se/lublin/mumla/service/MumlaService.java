@@ -681,13 +681,13 @@ public class MumlaService extends HumlaService implements
             mYpc21BlePttInput = new Ypc21BlePttInput(this, mSettings.getYpc21BlePttAddress(), new Ypc21BlePttInput.Listener() {
                 @Override
                 public void onPressed() {
-                    Log.d(TAG, "YPC21 BLE PTT pressed.");
+                    Log.d(TAG, "BLE PTT pressed.");
                     onTalkKeyDown();
                 }
 
                 @Override
                 public void onReleased() {
-                    Log.d(TAG, "YPC21 BLE PTT released.");
+                    Log.d(TAG, "BLE PTT released.");
                     onTalkKeyUp();
                 }
 
