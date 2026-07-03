@@ -109,10 +109,10 @@
     <string name="handsetModeSum">Uses the front speaker and proximity sensor to simulate a traditional phone call.</string>
     <string name="pttSound">Push-to-talk sound</string>
     <string name="pttSoundSum">Play sound effect when pressing the push-to-talk button.</string>
-    <string name="ypc21BlePttEnabled">Bluetooth LE PTT</string>
-    <string name="ypc21BlePttEnabledSum">Use a supported Bluetooth LE push-to-talk button. Currently tested with YPC21/PTT-Z01.</string>
-    <string name="ypc21BlePttAddress">Bluetooth LE PTT device address</string>
-    <string name="ypc21BlePttAddressSum">Bluetooth address to connect to. Leave the tested YPC21/PTT-Z01 address or enter another compatible button.</string>
+    <string name="blePttEnabled">Bluetooth LE PTT</string>
+    <string name="blePttEnabledSum">Use a supported Bluetooth LE push-to-talk button. Currently tested with YPC21/PTT-Z01.</string>
+    <string name="blePttAddress">Bluetooth LE PTT device address</string>
+    <string name="blePttAddressSum">Bluetooth address to connect to. Leave the tested YPC21/PTT-Z01 address or enter another compatible button.</string>
     <string name="preprocessor_enabled">Input pre-processing</string>
     <string name="preprocessor_enabled_sum">Suppresses ambient noise and normalizes audio volume.</string>
     <string name="audio_per_packet">Audio per packet</string>
