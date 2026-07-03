@@ -55,7 +55,7 @@ public class AudioSettingsFragment extends MumlaPreferenceFragment {
             return true;
         });
 
-        mBlePttPreference = getPreferenceScreen().findPreference(Settings.PREF_YPC21_BLE_PTT_ENABLED);
+        mBlePttPreference = getPreferenceScreen().findPreference(Settings.PREF_BLE_PTT_ENABLED);
         requireNonNull(mBlePttPreference);
         if (mBlePttPreference.isChecked() && !hasBlePttPermissions()) {
             mBlePttPreference.setChecked(false);

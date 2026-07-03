@@ -116,7 +116,7 @@ public class MumlaService extends HumlaService implements
     };
 
     private BroadcastReceiver mTalkReceiver;
-    private Ypc21BlePttInput mYpc21BlePttInput;
+    private Ypc21BlePttInput mBlePttInput;
 
     private HumlaObserver mObserver = new HumlaObserver() {
         @Override
@@ -344,7 +344,7 @@ public class MumlaService extends HumlaService implements
             e.printStackTrace();
         }
 
-        stopYpc21BlePttInput();
+        stopBlePttInput();
         unregisterObserver(mObserver);
         if(mTTS != null) mTTS.shutdown();
         mMessageLog = null;
@@ -382,7 +382,7 @@ public class MumlaService extends HumlaService implements
             registerReceiver(mTalkReceiver, new IntentFilter(TalkBroadcastReceiver.BROADCAST_TALK));
         }
 
-        startYpc21BlePttInput();
+        startBlePttInput();
         if (mSettings.isHotCornerEnabled()) {
             mHotCorner.setShown(true);
         }
@@ -400,7 +400,7 @@ public class MumlaService extends HumlaService implements
         } catch (IllegalArgumentException iae) {
         }
 
-        stopYpc21BlePttInput();
+        stopBlePttInput();
         // Remove overlay if present.
         mChannelOverlay.hide();
 
@@ -469,9 +469,9 @@ public class MumlaService extends HumlaService implements
             case Settings.PREF_PTT_SOUND:
                 mPTTSoundEnabled = mSettings.isPttSoundEnabled();
                 break;
-            case Settings.PREF_YPC21_BLE_PTT_ENABLED:
-            case Settings.PREF_YPC21_BLE_PTT_ADDRESS:
-                restartYpc21BlePttInput();
+            case Settings.PREF_BLE_PTT_ENABLED:
+            case Settings.PREF_BLE_PTT_ADDRESS:
+                restartBlePttInput();
                 break;
             case Settings.PREF_INPUT_QUALITY:
                 changedExtras.putInt(EXTRAS_INPUT_QUALITY, mSettings.getInputQuality());
@@ -671,14 +671,14 @@ public class MumlaService extends HumlaService implements
     }
 
 
-    private void startYpc21BlePttInput() {
-        if (!isConnectionEstablished() || !mSettings.isYpc21BlePttEnabled()) {
-            stopYpc21BlePttInput();
+    private void startBlePttInput() {
+        if (!isConnectionEstablished() || !mSettings.isBlePttEnabled()) {
+            stopBlePttInput();
             return;
         }
 
-        if (mYpc21BlePttInput == null) {
-            mYpc21BlePttInput = new Ypc21BlePttInput(this, mSettings.getYpc21BlePttAddress(), new Ypc21BlePttInput.Listener() {
+        if (mBlePttInput == null) {
+            mBlePttInput = new Ypc21BlePttInput(this, mSettings.getBlePttAddress(), new Ypc21BlePttInput.Listener() {
                 @Override
                 public void onPressed() {
                     Log.d(TAG, "BLE PTT pressed.");
@@ -704,19 +704,19 @@ public class MumlaService extends HumlaService implements
             });
         }
 
-        mYpc21BlePttInput.start();
+        mBlePttInput.start();
     }
 
-    private void stopYpc21BlePttInput() {
-        if (mYpc21BlePttInput != null) {
-            mYpc21BlePttInput.stop();
+    private void stopBlePttInput() {
+        if (mBlePttInput != null) {
+            mBlePttInput.stop();
         }
     }
 
-    private void restartYpc21BlePttInput() {
-        stopYpc21BlePttInput();
-        mYpc21BlePttInput = null;
-        startYpc21BlePttInput();
+    private void restartBlePttInput() {
+        stopBlePttInput();
+        mBlePttInput = null;
+        startBlePttInput();
     }
 
     public static class MumlaBinder extends Binder {
