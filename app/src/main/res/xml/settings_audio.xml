@@ -84,6 +84,25 @@
             app:iconSpaceReserved="false"/>
         <CheckBoxPreference
             android:defaultValue="false"
+            android:key="ypc21BlePttEnabled"
+            android:summary="@string/blePttEnabledSum"
+            android:title="@string/blePttEnabled"
+            app:iconSpaceReserved="false"/>
+        <EditTextPreference
+            android:defaultValue=""
+            android:dependency="ypc21BlePttEnabled"
+            android:key="ypc21BlePttAddress"
+            android:summary="@string/blePttAddressSum"
+            android:title="@string/blePttAddress"
+            app:iconSpaceReserved="false"/>
+        <Preference
+            android:dependency="ypc21BlePttEnabled"
+            android:key="blePttFind"
+            android:summary="@string/blePttFindSum"
+            android:title="@string/blePttFind"
+            app:iconSpaceReserved="false"/>
+        <CheckBoxPreference
+            android:defaultValue="false"
             android:key="hidePtt"
             android:summary="@string/hidePttSum"
             android:title="@string/hidePtt"

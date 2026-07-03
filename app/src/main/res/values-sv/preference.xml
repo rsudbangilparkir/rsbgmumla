@@ -94,4 +94,21 @@
     <string name="pref_show_user_count_summary">Visar antalet användare i en kanals underkanaler.</string>
     <string name="pref_start_up_in_pinned_mode">Visa bara fästade kanaler</string>
     <string name="pref_start_upIn_pinned_mode_sum">Aktiverar läget \"Fastnålade kanaler\" efter anslutning (döljer kanaler som inte är fastnålade).</string>
+    <string name="blePttEnabled">Bluetooth LE PTT</string>
+    <string name="blePttEnabledSum">Använd en kompatibel Bluetooth LE-knapp som Push-to-talk. Testad med YPC21/PTT-Z01.</string>
+    <string name="blePttAddress">Bluetooth LE PTT-enhetsadress</string>
+    <string name="blePttAddressSum">Bluetooth-adressen för Push-to-talk-knappen att ansluta till.</string>
+    <string name="blePttPermissionsRequired">Bluetooth-behörigheter krävs för BLE Push-to-talk.</string>
+    <string name="blePttFind">Hitta Bluetooth LE PTT-knapp</string>
+    <string name="blePttFindSum">Skanna och välj en kompatibel Push-to-talk-knapp i närheten.</string>
+    <string name="blePttScanTitle">Hitta Bluetooth LE PTT-knapp</string>
+    <string name="blePttScanMessage">Skannar efter kompatibla Push-to-talk-knappar…</string>
+    <string name="blePttSelectTitle">Välj Bluetooth LE PTT-knapp</string>
+    <string name="blePttSelectMessage">Välj en knapp i listan.</string>
+    <string name="blePttScanNoDevices">Ingen kompatibel Bluetooth LE PTT-knapp hittades.</string>
+    <string name="blePttScanFailed">Bluetooth LE PTT-skanning misslyckades.</string>
+    <string name="blePttUnknownDevice">Okänd BLE PTT-enhet</string>
+    <string name="blePttCurrentDevice">Nuvarande BLE PTT-enhet</string>
+    <string name="blePttCurrentMarker">nuvarande</string>
+    <string name="blePttSelected">Vald Bluetooth LE PTT-adress: %1$s</string>
 </resources>
