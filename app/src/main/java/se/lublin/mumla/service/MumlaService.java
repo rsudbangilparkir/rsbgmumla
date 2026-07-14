@@ -147,8 +147,8 @@ public class MumlaService extends HumlaService implements
         @Override
         public void onDisconnected(HumlaException e) {
             if (mNotification != null) {
-                mNotification.hide();
-                mNotification = null;
+                // mNotification.hide();
+                // mNotification = null;
             }
             if (e != null && !mSuppressNotifications) {
                 mReconnectNotification =
